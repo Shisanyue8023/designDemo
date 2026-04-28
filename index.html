@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>科研用药项目资料上传 - AI实时智能识别模式</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+
+        .nav { background: rgb(84, 184, 166); padding: 15px 20px; text-align: center; color: white; position: sticky; top: 0; z-index: 100; }
+        .nav h1 { font-size: 16px; }
+        .nav-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+        .nav-btn { padding: 8px 12px; border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.1); color: white; border-radius: 20px; cursor: pointer; font-size: 12px; }
+        .nav-btn:hover, .nav-btn.active { background: white; color: rgb(84, 184, 166); }
+
+        .scene-desc { max-width: 380px; margin: 12px auto; padding: 10px 14px; background: white; border-radius: 8px; font-size: 13px; color: #666; }
+        .scene-desc h3 { color: rgb(84, 184, 166); font-size: 14px; margin-bottom: 4px; }
+        .scene-desc .tip { color: #f57c00; font-size: 12px; margin-top: 4px; }
+
+        .phone { max-width: 380px; margin: 10px auto; background: white; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; }
+        .phone-header { background: rgb(84, 184, 166); padding: 12px 15px; color: white; display: flex; align-items: center; justify-content: space-between; }
+        .phone-header .back { cursor: pointer; }
+        .phone-header h2 { font-size: 14px; }
+        .phone-body { padding: 15px; max-height: 480px; overflow-y: auto; }
+
+        .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .progress-bar { flex: 1; height: 4px; background: #e0e0e0; border-radius: 2px; }
+        .progress-fill { height: 100%; background: rgb(84, 184, 166); border-radius: 2px; transition: width 0.3s; }
+        .progress-text { font-size: 12px; color: #999; }
+
+        .alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; }
+        .alert-blue { background: #e8f5f0; color: rgb(84, 184, 166); }
+        .alert-orange { background: #fff3e0; color: #e65100; }
+
+        .card { border: 1px solid #eee; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .card-name { font-size: 15px; font-weight: 500; color: #333; }
+        .tag { padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 8px; }
+        .tag-required { background: #ffebee; color: #c62828; }
+        .tag-optional { background: #f5f5f5; color: #999; }
+        .status { padding: 3px 8px; border-radius: 10px; font-size: 11px; }
+        .status-pending { background: #fff3e0; color: #f57c00; }
+        .status-success { background: #e8f5e9; color: #388e3c; }
+        .status-error { background: #ffebee; color: #c62828; }
+        .status-warning { background: #fff8e1; color: #ffa000; }
+
+        .guide { background: #f5faf8; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 12px; color: #666; border-left: 3px solid rgb(84, 184, 166); }
+        .guide-title { color: rgb(84, 184, 166); font-size: 12px; margin-bottom: 4px; }
+
+        .upload { border: 2px dashed #ddd; border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; margin-bottom: 8px; }
+        .upload:hover { border-color: rgb(84, 184, 166); background: #f5faf8; }
+        .upload-text { font-size: 13px; color: rgb(84, 184, 166); }
+
+        .skip-btn { background: #f5f5f5; border-radius: 6px; padding: 10px; cursor: pointer; }
+        .skip-btn:hover { background: #eee; }
+        .skip-title { font-size: 12px; color: #666; }
+        .skip-text { font-size: 11px; color: #999; margin-top: 3px; }
+        .skip-action { font-size: 12px; color: rgb(84, 184, 166); margin-top: 5px; }
+
+        .result { border-radius: 6px; padding: 10px; margin-top: 8px; }
+        .result-success { background: #e8f5e9; }
+        .result-error { background: #ffebee; }
+        .result-warning { background: #fff8e1; }
+        .result-title { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+        .result-success .result-title { color: #388e3c; }
+        .result-error .result-title { color: #c62828; }
+        .result-warning .result-title { color: #ffa000; }
+        .result-info { font-size: 12px; color: #666; margin-bottom: 4px; }
+        .result-msg { font-size: 12px; color: #666; padding: 6px; background: rgba(255,255,255,0.5); border-radius: 4px; margin-top: 6px; }
+        .result-notice { font-size: 11px; color: #999; margin-top: 6px; }
+
+        .check-list { margin: 6px 0; }
+        .check-item { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 0; }
+        .check-ok { color: #388e3c; }
+        .check-fail { color: #c62828; }
+
+        .retry-info { font-size: 12px; color: #f57c00; padding: 6px; background: rgba(255,152,0,0.1); border-radius: 4px; margin-top: 6px; }
+
+        .history { background: #f5f5f5; padding: 8px; border-radius: 4px; margin: 6px 0; }
+        .history-title { font-size: 11px; color: #666; margin-bottom: 4px; }
+        .history-item { font-size: 11px; color: #888; padding: 2px 0; }
+
+        .btns { display: flex; gap: 8px; margin-top: 8px; }
+        .btn { padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; border: none; }
+        .btn-pri { background: rgb(84, 184, 166); color: white; }
+        .btn-pri:hover { background: rgb(74, 174, 156); }
+        .btn-sec { background: #f5f5f5; color: #666; border: 1px solid #eee; }
+
+        .submit-area { padding: 12px 15px; background: white; border-top: 1px solid #eee; }
+        .submit-btn { width: 100%; padding: 12px; border-radius: 20px; font-size: 14px; cursor: pointer; border: none; }
+        .submit-btn.active { background: rgb(84, 184, 166); color: white; }
+        .submit-btn.inactive { background: #e0e0e0; color: #999; cursor: not-allowed; }
+        .submit-hint { font-size: 11px; color: #999; text-align: center; margin-top: 6px; }
+        .submit-deadline { font-size: 11px; color: #f57c00; text-align: center; margin-top: 4px; }
+
+        .success-page { padding: 20px 15px; text-align: center; }
+        .success-title { font-size: 18px; font-weight: 500; color: #333; margin-bottom: 10px; }
+        .success-list { margin: 15px 0; }
+        .success-item { background: #f5f5f5; border-radius: 6px; padding: 8px 12px; margin: 5px 0; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+        .success-status { padding: 3px 8px; border-radius: 10px; font-size: 11px; }
+        .status-box { background: #f5f5f5; border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .status-box-text { font-size: 14px; color: #666; }
+        .status-box-time { font-size: 12px; color: #999; margin-top: 6px; }
+        .info-row { font-size: 12px; color: #666; padding: 4px 0; }
+
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 300; padding: 20px; }
+        .modal-box { background: white; border-radius: 12px; padding: 20px; max-width: 300px; width: 100%; }
+        .modal-title { font-size: 15px; font-weight: 500; color: #333; margin-bottom: 12px; }
+        .modal-body { font-size: 13px; color: #666; margin-bottom: 12px; }
+        .modal-check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #666; padding: 5px 0; }
+        .modal-checkbox { width: 16px; height: 16px; border: 2px solid rgb(84, 184, 166); border-radius: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; }
+        .modal-checkbox.unchecked { background: white; color: transparent; }
+        .modal-checkbox.checked { background: rgb(84, 184, 166); }
+        .modal-tips { background: #f5f5f5; padding: 10px; border-radius: 6px; font-size: 11px; color: #888; margin: 10px 0; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-btn { padding: 10px; border-radius: 6px; font-size: 13px; cursor: pointer; flex: 1; border: none; }
+        .modal-btn-pri { background: rgb(84, 184, 166); color: white; }
+        .modal-btn-sec { background: #f5f5f5; color: #666; }
+
+        .loading { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.95); display: flex; align-items: center; justify-content: center; z-index: 200; flex-direction: column; }
+        .spinner { width: 30px; height: 30px; border: 3px solid #f3f3f3; border-top: 3px solid rgb(84, 184, 166); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { margin-top: 10px; color: rgb(84, 184, 166); font-size: 13px; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="loading hidden" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loadingText">AI正在识别...</div>
+    </div>
+
+    <div class="modal hidden" id="skipModal">
+        <div class="modal-box">
+            <div class="modal-title">跳过AI核验确认</div>
+            <div class="modal-body">您选择跳过AI核验，直接上传资料。请确认：</div>
+            <div class="modal-check"><div class="modal-checkbox checked" onclick="toggleCheck(this)">✓</div>我确信资料符合要求</div>
+            <div class="modal-check"><div class="modal-checkbox unchecked" onclick="toggleCheck(this)"></div>我了解审核时间可能延长</div>
+            <div class="modal-check"><div class="modal-checkbox unchecked" onclick="toggleCheck(this)"></div>审核结果以人工判断为准</div>
+            <div class="modal-tips">跳过核验的资料将直接进入人工审核队列</div>
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-pri" onclick="confirmSkip()">确认跳过</button>
+                <button class="modal-btn modal-btn-sec" onclick="closeModal('skipModal')">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal hidden" id="successModal">
+        <div class="modal-box">
+            <div class="modal-title">资料提交成功</div>
+            <div class="modal-body">您的资料已提交成功！审核结果将于3天内通过短信或微信通知告知您。</div>
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-pri" onclick="closeModal('successModal');showScene('submitSuccess')">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav">
+        <h1>科研用药项目资料上传</h1>
+        <div class="nav-btns">
+            <button class="nav-btn active" onclick="showScene('upload')">场景1：资料上传</button>
+            <button class="nav-btn" onclick="showScene('fail3')">场景2：3次失败</button>
+            <button class="nav-btn" onclick="showScene('submitSuccess')">场景3：提交成功</button>
+            <button class="nav-btn" onclick="showScene('modify')">场景4：修改资料</button>
+        </div>
+    </div>
+
+    <div class="scene-desc" id="sceneUploadDesc">
+        <h3>场景1：资料上传</h3>
+        患者逐项上传资料，AI实时识别反馈结果。可点击"重新上传"或"跳过此项"。
+        <div class="tip">点击上传按钮体验，连续点击3次触发失败限制</div>
+    </div>
+    <div class="scene-desc hidden" id="sceneFail3Desc">
+        <h3>场景2：达到3次上传限制</h3>
+        资料上传3次均未通过AI核验，系统显示上传历史并提示进入人工审核。如有疑问可点击在线客服。
+    </div>
+    <div class="scene-desc hidden" id="sceneSubmitDesc">
+        <h3>场景3：资料提交成功</h3>
+        审核结果将通过短信或微信通知告知。
+    </div>
+    <div class="scene-desc hidden" id="sceneModifyDesc">
+        <h3>场景4：微信通知进入修改</h3>
+        点击微信通知直接进入修改页面，根据驳回原因修改后重新提交。
+        <div class="tip">点击重新上传按钮体验修改流程</div>
+    </div>
+
+    <div class="phone" id="phoneContainer"></div>
+
+    <script>
+        const materials = [
+            { id: 'prescription', name: '处方单', type: 'required', guide: '请上传处方单，需包含药品名称、剂量、医生签名、开具日期' },
+            { id: 'diagnosis', name: '诊断证明', type: 'required', guide: '请上传诊断证明、出院记录或病理报告，需包含癌种诊断信息' },
+            { id: 'invoice', name: '发票', type: 'required', guide: '请上传购买药品的发票' },
+            { id: 'report', name: '影像学报告', type: 'optional', guide: '建议上传CT/PET-CT/核磁报告' }
+        ];
+
+        let uploadState = {};
+        let currentSkipId = null;
+
+        materials.forEach(m => {
+            uploadState[m.id] = { uploaded: false, passed: false, retry: 0, skipped: false, skipFailed: false };
+        });
+
+        function init() { renderUploadPage(); }
+
+        function showScene(scene) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const map = {'upload':0,'fail3':1,'submitSuccess':2,'modify':3};
+            if (map[scene] !== undefined) document.querySelectorAll('.nav-btn')[map[scene]].classList.add('active');
+
+            document.querySelectorAll('.scene-desc').forEach(d => d.classList.add('hidden'));
+            document.getElementById('scene' + scene.charAt(0).toUpperCase() + scene.slice(1) + (scene === 'upload' ? '' : scene === 'fail3' ? '' : scene === 'submitSuccess' ? '' : '') + 'Desc').classList.remove('hidden');
+
+            if (scene === 'upload') renderUploadPage();
+            else if (scene === 'fail3') renderFail3Page();
+            else if (scene === 'submitSuccess') renderSubmitSuccessPage();
+            else if (scene === 'modify') renderModifyPage();
+        }
+
+        function renderUploadPage() {
+            const done = materials.filter(m => uploadState[m.id].uploaded).length;
+            document.getElementById('phoneContainer').innerHTML = `
+                <div class="phone-header"><span class="back" onclick="alert('返回')">←</span><h2>资料上传</h2><span>?</span></div>
+                <div class="phone-body">
+                    <div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:${done/4*100}%"></div></div><span class="progress-text">${done}/4项</span></div>
+                    ${materials.map(m => renderCard(m)).join('')}
+                </div>
+                <div class="submit-area">
+                    <button class="submit-btn ${canSubmit()?'active':'inactive'}" onclick="submitAll()">提交全部资料</button>
+                    <div class="submit-hint">请先完成所有必填资料上传</div>
+                </div>
+            `;
+        }
+
+        function renderCard(m) {
+            const s = uploadState[m.id];
+            let statusClass = 'status-pending', statusText = '待上传';
+            if (s.uploaded) {
+                if (s.passed) { statusClass = 'status-success'; statusText = '已上传'; }
+                else if (s.retry >= 3) { statusClass = 'status-warning'; statusText = '待人工审核'; }
+                else if (s.skipped || s.skipFailed) { statusClass = 'status-warning'; statusText = '跳过核验'; }
+                else { statusClass = 'status-error'; statusText = '需重传'; }
+            }
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-name">${m.name}<span class="tag ${m.type==='required'?'tag-required':'tag-optional'}">${m.type==='required'?'必填':'选填'}</span></span>
+                        <span class="status ${statusClass}">${statusText}</span>
+                    </div>
+                    ${!s.uploaded ? renderUpload(m) : renderResult(m)}
+                </div>
+            `;
+        }
+
+        function renderUpload(m) {
+            return `
+                <div class="guide"><div class="guide-title">上传引导</div>${m.guide}</div>
+                <div class="upload" onclick="upload('${m.id}')"><span class="upload-text">点击上传</span></div>
+                <div class="skip-btn" onclick="showSkipModal('${m.id}')">
+                    <div class="skip-title">跳过AI核验（可选）</div>
+                    <div class="skip-text">直接上传，进入人工审核流程</div>
+                    <div class="skip-action">点击跳过 →</div>
+                </div>
+            `;
+        }
+
+        function renderResult(m) {
+            const s = uploadState[m.id];
+            if (s.passed) {
+                return `
+                    <div class="result result-success">
+                        <div class="result-title">识别通过</div>
+                        <div class="result-info">您上传的资料是：${m.name}</div>
+                        <div class="check-list">${getChecks(m.id, true)}</div>
+                        <div class="result-msg">资料初步符合要求，已上传到系统</div>
+                        <div class="result-notice">审核结果将于3天内通知您</div>
+                    </div>
+                `;
+            } else if (s.skipped) {
+                return `
+                    <div class="result result-warning">
+                        <div class="result-title">已跳过AI核验</div>
+                        <div class="result-info">资料将直接进入人工审核流程</div>
+                        <div class="result-msg">审核时间可能延长</div>
+                        <div class="btns"><button class="btn btn-sec" onclick="reset('${m.id}')">重新上传并核验</button></div>
+                    </div>
+                `;
+            } else if (s.skipFailed) {
+                return `
+                    <div class="result result-warning">
+                        <div class="result-title">已跳过此项</div>
+                        <div class="result-info">资料将进入人工审核流程</div>
+                        <div class="result-msg">请继续上传下一项资料</div>
+                        <div class="btns"><button class="btn btn-pri" onclick="reset('${m.id}')">重新上传并核验</button></div>
+                    </div>
+                `;
+            } else if (s.retry >= 3) {
+                return `
+                    <div class="result result-warning">
+                        <div class="result-title">已达到3次上传限制</div>
+                        <div class="history"><div class="history-title">上传历史：</div>
+                            <div class="history-item">第1次：缺癌种诊断</div>
+                            <div class="history-item">第2次：图片模糊</div>
+                            <div class="history-item">第3次：格式不符</div>
+                        </div>
+                        <div class="result-msg">系统保留最后一次图片，进入人工复核</div>
+                        <div class="result-notice">请继续上传下一项资料</div>
+                        <div class="btns"><button class="btn btn-pri" onclick="alert('继续上传')">继续上传</button><button class="btn btn-sec" onclick="alert('在线客服')">在线客服</button></div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="result result-error">
+                        <div class="result-title">资料存在问题</div>
+                        <div class="result-info">识别结果：资料不完整</div>
+                        <div class="check-list">${getChecks(m.id, false)}</div>
+                        <div class="result-msg">建议：${getTip(m.id)}</div>
+                        <div class="retry-info">本次第${s.retry}次上传，还有${3-s.retry}次机会</div>
+                        <div class="btns"><button class="btn btn-pri" onclick="upload('${m.id}')">重新上传</button><button class="btn btn-sec" onclick="skip('${m.id}')">跳过此项</button></div>
+                    </div>
+                `;
+            }
+        }
+
+        function upload(id) {
+            if (uploadState[id].retry >= 3) return;
+            showLoading('AI正在识别...');
+            setTimeout(() => {
+                hideLoading();
+                let success = uploadState[id].retry === 0 ? Math.random() > 0.7 : uploadState[id].retry === 1 ? Math.random() > 0.5 : Math.random() > 0.4;
+                uploadState[id].uploaded = true;
+                uploadState[id].passed = success;
+                if (!success) uploadState[id].retry++;
+                renderUploadPage();
+            }, 1000);
+        }
+
+        function skip(id) {
+            uploadState[id].uploaded = true;
+            uploadState[id].passed = false;
+            uploadState[id].skipFailed = true;
+            renderUploadPage();
+        }
+
+        function reset(id) {
+            uploadState[id] = { uploaded: false, passed: false, retry: 0, skipped: false, skipFailed: false };
+            renderUploadPage();
+        }
+
+        function showSkipModal(id) {
+            currentSkipId = id;
+            document.getElementById('skipModal').classList.remove('hidden');
+        }
+
+        function confirmSkip() {
+            uploadState[currentSkipId].uploaded = true;
+            uploadState[currentSkipId].passed = false;
+            uploadState[currentSkipId].skipped = true;
+            closeModal('skipModal');
+            renderUploadPage();
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('unchecked');
+            el.classList.toggle('checked');
+            el.innerHTML = el.classList.contains('checked') ? '✓' : '';
+        }
+
+        function canSubmit() {
+            return materials.filter(m => m.type === 'required').every(m => uploadState[m.id].uploaded);
+        }
+
+        function submitAll() {
+            if (!canSubmit()) { alert('请先完成必填资料上传'); return; }
+            showLoading('正在提交...');
+            setTimeout(() => { hideLoading(); showModal('successModal'); }, 800);
+        }
+
+        function renderFail3Page() {
+            document.getElementById('phoneContainer').innerHTML = `
+                <div class="phone-header"><span class="back" onclick="showScene('upload')">←</span><h2>资料上传</h2><span>?</span></div>
+                <div class="phone-body">
+                    <div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div><span class="progress-text">1/4项</span></div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-name">处方单<span class="tag tag-required">必填</span></span><span class="status status-success">已上传</span></div>
+                        <div class="result result-success"><div class="result-title">识别通过</div><div class="check-list">${getChecks('prescription', true)}</div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-name">诊断证明<span class="tag tag-required">必填</span></span><span class="status status-warning">待人工审核</span></div>
+                        <div class="result result-warning">
+                            <div class="result-title">已达到3次上传限制</div>
+                            <div class="history"><div class="history-title">上传历史：</div>
+                                <div class="history-item">第1次：出院小结 - 缺癌种诊断</div>
+                                <div class="history-item">第2次：病理报告 - 图片模糊</div>
+                                <div class="history-item">第3次：诊断证明 - 格式不符</div>
+                            </div>
+                            <div class="result-msg">系统保留最后一次图片，进入人工复核</div>
+                            <div class="result-msg">请继续上传下一项，全部提交后人工统一审核</div>
+                            <div class="btns"><button class="btn btn-pri" onclick="alert('继续')">继续上传</button><button class="btn btn-sec" onclick="alert('在线客服')">在线客服</button></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-name">发票<span class="tag tag-required">必填</span></span><span class="status status-pending">待上传</span></div>
+                        <div class="guide"><div class="guide-title">上传引导</div>请上传购买药品的发票</div>
+                        <div class="upload" onclick="alert('上传')"><span class="upload-text">点击上传</span></div>
+                    </div>
+                </div>
+                <div class="submit-area"><button class="submit-btn inactive">提交全部资料</button><div class="submit-hint">请先完成所有必填资料上传</div></div>
+            `;
+        }
+
+        function renderSubmitSuccessPage() {
+            document.getElementById('phoneContainer').innerHTML = `
+                <div class="phone-header"><span class="back" onclick="showScene('upload')">←</span><h2>资料上传</h2><span>?</span></div>
+                <div class="phone-body">
+                    <div class="success-page">
+                        <div class="success-title">资料提交成功</div>
+                        <div class="success-list">
+                            <div class="success-item"><span>处方单</span><span class="success-status" style="background:#e8f5e9;color:#388e3c">AI审核通过</span></div>
+                            <div class="success-item"><span>诊断证明</span><span class="success-status" style="background:#e8f5e9;color:#388e3c">AI审核通过</span></div>
+                            <div class="success-item"><span>发票</span><span class="success-status" style="background:#e8f5e9;color:#388e3c">AI审核通过</span></div>
+                            <div class="success-item"><span>影像学报告</span><span class="success-status" style="background:#f5f5f5;color:#999">未上传</span></div>
+                        </div>
+                        <div class="status-box">
+                            <div class="status-box-text">等待人工审核</div>
+                            <div class="status-box-time">预计审核时间：3个工作日内</div>
+                            <div class="status-box-time">审核结果将通过短信或微信通知告知您</div>
+                        </div>
+                        <div class="info-row">提交时间：2026-04-28 14:30</div>
+                        <div class="info-row">申请编号：KY20260428001</div>
+                        <div class="btns" style="margin-top:15px"><button class="btn btn-pri" onclick="showScene('modify')">模拟微信通知进入修改</button></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        let modifyUploaded = false;
+        function renderModifyPage() {
+            modifyUploaded = false;
+            document.getElementById('phoneContainer').innerHTML = `
+                <div class="phone-header"><span class="back" onclick="alert('返回微信')">←</span><h2>修改资料</h2><span>?</span></div>
+                <div class="phone-body">
+                    <div class="alert alert-blue">您的资料审核有结果，诊断证明需要修改，请在7天内修改并重新提交。</div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-name">处方单<span class="tag tag-required">必填</span></span><span class="status status-success">审核通过</span></div>
+                        <div class="result result-success"><div class="result-info">审核通过，无需修改</div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-name">诊断证明<span class="tag tag-required">必填</span></span><span class="status status-error" id="mStatus">需修改</span></div>
+                        <div class="result result-error">
+                            <div class="result-title">驳回原因</div>
+                            <div class="result-info">缺少具体癌种诊断信息</div>
+                            <div class="result-msg">请补充病理报告或包含癌种诊断的出院记录</div>
+                            <div class="result-notice">审核员建议：上传病理报告需包含癌种类型、分期、诊断日期</div>
+                        </div>
+                        <div class="guide" style="margin-top:8px"><div class="guide-title">上传引导</div>建议上传：病理报告（包含癌种类型、分期）</div>
+                        <div class="upload" id="mUpload" onclick="modifyUpload()"><span class="upload-text">点击重新上传</span></div>
+                        <div class="result result-success hidden" id="mResult">
+                            <div class="result-title">识别通过</div>
+                            <div class="result-info">您上传的资料是：病理报告</div>
+                            <div class="check-list">
+                                <div class="check-item"><span class="check-ok">✓</span>癌种诊断：乳腺癌</div>
+                                <div class="check-item"><span class="check-ok">✓</span>癌种分期：II期</div>
+                                <div class="check-item"><span class="check-ok">✓</span>诊断日期：2026-04-10</div>
+                            </div>
+                            <div class="result-msg">您上传的病理报告包含了驳回原因中要求的癌种诊断信息</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-name">发票<span class="tag tag-required">必填</span></span><span class="status status-success">审核通过</span></div>
+                        <div class="result result-success"><div class="result-info">审核通过，无需修改</div></div>
+                    </div>
+                </div>
+                <div class="submit-area">
+                    <button class="submit-btn inactive" id="mSubmitBtn" onclick="modifySubmit()">重新提交审核</button>
+                    <div class="submit-hint">请修改被驳回的资料后提交</div>
+                    <div class="submit-deadline">修改截止日期：2026-05-05（还剩5天）</div>
+                </div>
+            `;
+        }
+
+        function modifyUpload() {
+            showLoading('AI正在识别...');
+            setTimeout(() => {
+                hideLoading();
+                modifyUploaded = true;
+                document.getElementById('mUpload').classList.add('hidden');
+                document.getElementById('mResult').classList.remove('hidden');
+                document.getElementById('mStatus').className = 'status status-success';
+                document.getElementById('mStatus').textContent = '已修改';
+                document.getElementById('mSubmitBtn').className = 'submit-btn active';
+            }, 1000);
+        }
+
+        function modifySubmit() {
+            if (!modifyUploaded) { alert('请先修改资料'); return; }
+            showLoading('正在提交...');
+            setTimeout(() => { hideLoading(); renderResubmitSuccess(); }, 800);
+        }
+
+        function renderResubmitSuccess() {
+            document.getElementById('phoneContainer').innerHTML = `
+                <div class="phone-header"><span class="back" onclick="showScene('upload')">←</span><h2>审核结果</h2><span>?</span></div>
+                <div class="phone-body">
+                    <div class="success-page">
+                        <div class="success-title">资料已重新提交</div>
+                        <div style="font-size:13px;color:#666;margin:10px 0">您修改后的资料已提交，正在等待审核</div>
+                        <div style="background:#f5f5f5;border-radius:8px;padding:12px;margin:15px 0">
+                            <div style="font-size:13px;color:#333;margin-bottom:8px">修改内容：</div>
+                            <div style="font-size:12px;color:#666">
+                                诊断证明<br>
+                                <span style="color:#c62828">原资料：出院小结（被驳回）</span><br>
+                                <span style="color:#388e3c">新资料：病理报告（AI核验通过）</span>
+                            </div>
+                        </div>
+                        <div class="status-box">
+                            <div class="status-box-text">等待人工复核</div>
+                            <div class="status-box-time">预计审核时间：1-2个工作日内</div>
+                            <div class="status-box-time" style="color:rgb(84, 184, 166)">修改后的资料审核优先处理</div>
+                        </div>
+                        <div class="info-row">重新提交时间：2026-04-30 15:00</div>
+                        <div class="info-row">申请编号：KY20260428001</div>
+                        <div class="btns" style="margin-top:15px"><button class="btn btn-pri" onclick="showScene('upload')">返回首页</button></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getChecks(id, success) {
+            const data = {
+                prescription: ['药品名称：库莫西利', '剂量：100mg', '医生签名：已识别', '开具日期：2026-04-20'],
+                diagnosis: ['患者姓名：王××', '医院：××医院', '出院日期：2026-03-15', '癌种诊断：未包含'],
+                invoice: ['发票类型：药品发票', '药品名称：库莫西利', '金额：xxx元', '购买日期：已识别'],
+                report: ['报告类型：CT', '患者姓名：已识别', '检查日期：已识别']
+            };
+            return data[id].map((item, i) => `<div class="check-item"><span class="${(success || i<3)?'check-ok':'check-fail'}">${(success || i<3)?'✓':'✗'}</span>${item}</div>`).join('');
+        }
+
+        function getTip(id) {
+            return {prescription:'请拍摄清晰处方单，确保日期签名可见',diagnosis:'请上传包含癌种诊断的病理报告',invoice:'请拍摄清晰发票',report:'请拍摄完整报告'}[id];
+        }
+
+        function showLoading(t) { document.getElementById('loadingText').textContent = t; document.getElementById('loading').classList.remove('hidden'); }
+        function hideLoading() { document.getElementById('loading').classList.add('hidden'); }
+        function showModal(i) { document.getElementById(i).classList.remove('hidden'); }
+        function closeModal(i) { document.getElementById(i).classList.add('hidden'); }
+
+        document.addEventListener('click', e => { if (e.target.classList.contains('modal')) closeModal(e.target.id); });
+        init();
+    </script>
+</body>
+</html>
